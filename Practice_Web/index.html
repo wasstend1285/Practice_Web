@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главные новости</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 1.5rem;
+        }
+
+        nav a {
+            padding: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #3498db;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 2rem;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 992px) {
+            .news-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .news-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            background-color: #f9f9f9;
+        }
+
+        .card-header {
+            padding: 1.5rem 1.5rem 0.5rem;
+        }
+
+        .news-category {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .news-date {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .news-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .news-preview {
+            padding: 0 1.5rem 1.5rem;
+            transition: max-height 0.5s ease, opacity 0.3s ease;
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+        }
+
+        .news-preview.active {
+            max-height: 500px;
+            opacity: 1;
+        }
+
+        .read-more-btn {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 0 1.5rem 1.5rem;
+            align-self: flex-start;
+        }
+
+        .read-more-btn:hover {
+            background-color: #3498db;
+        }
+
+        aside {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .sidebar-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .top-news-list {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+        }
+
+        .top-news-list li {
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .top-news-list li:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            padding: 2rem 0;
+            margin-top: 2rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+        }
+
+        .contact-email {
+            color: #3498db;
+        }
+
+        @media (max-width: 768px) {
+            .footer-container {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+            color: #7f8c8d;
+        }
+
+        .error {
+            background-color: #e74c3c;
+            color: white;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .retry-btn {
+            background-color: #fff;
+            color: #e74c3c;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            font-weight: bold;
+        }
+
+        .retry-btn:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">Главные новости</div>
+            <nav>
+                <ul>
+                    <li><a href="#main">Главная</a></li>
+                    <li><a href="#categories">Категории</a></li>
+                    <li><a href="#contacts">Контакты</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section id="main">
+                <div class="news-grid">
+                </div>
+                <div id="loading-message" class="loading">Загрузка новостей...</div>
+                <div id="error-message" class="error" style="display: none;"></div>
+            </section>
+
+            <aside>
+                <h2 class="sidebar-title">Топ-5 популярных новостей</h2>
+                <ol class="top-news-list">
+                </ol>
+                <div id="top-news-loading" class="loading">Загрузка популярных новостей...</div>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <div class="copyright">© 2023 Новостной портал "Главные новости". Все права защищены.</div>
+            <div class="contact">Контактный email: <a href="mailto:info@glavnyenovosti.ru" class="contact-email">info@glavnyenovosti.ru</a></div>
+        </div>
+    </footer>
+
+    <script>
+        async function loadNewsData() {
+            try {
+                const response = await fetch('content.txt');
+                
+                if (!response.ok) {
+                    throw new Error(`Ошибка HTTP: ${response.status}`);
+                }
+                
+                const fileContent = await response.text();
+                
+                if (!fileContent.trim()) {
+                    throw new Error('Файл content.txt пустой');
+                }
+                
+                return fileContent;
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                
+                if (error.message.includes('Failed to fetch')) {
+                    throw new Error('Не удалось загрузить файл content.txt. Проверьте, что файл существует и доступен.');
+                } else if (error.message.includes('404')) {
+                    throw new Error('Файл content.txt не найден. Убедитесь, что файл находится в той же папке, что и HTML-файл.');
+                } else {
+                    throw new Error(`Не удалось загрузить данные новостей: ${error.message}`);
+                }
+            }
+        }
+
+        function parseNewsData(fileContent) {
+            const lines = fileContent.split('\n');
+            const newsData = [];
+            
+            lines.forEach((line, index) => {
+                if (line.trim()) {
+                    const parts = line.split(';');
+                    if (parts.length === 4) {
+                        newsData.push({
+                            title: parts[0].trim(),
+                            date: parts[1].trim(),
+                            category: parts[2].trim(),
+                            preview: parts[3].trim()
+                        });
+                    } else {
+                        console.warn(`Строка ${index + 1} имеет неправильный формат: "${line}"`);
+                    }
+                }
+            });
+            
+            if (newsData.length === 0) {
+                throw new Error('Не удалось распарсить данные из файла. Проверьте формат файла.');
+            }
+            
+            return newsData;
+        }
+
+        function formatDate(dateString) {
+            try {
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) {
+                    throw new Error('Неверный формат даты');
+                }
+                const options = { day: 'numeric', month: 'long', year: 'numeric' };
+                return date.toLocaleDateString('ru-RU', options);
+            } catch (error) {
+                console.warn(`Ошибка форматирования даты: ${dateString}`, error);
+            }
+        }
+
+        function createNewsCards(newsData) {
+            const newsGrid = document.querySelector('.news-grid');
+            const loadingMessage = document.getElementById('loading-message');
+            
+            loadingMessage.style.display = 'none';
+            
+            const displayNews = newsData.slice(0, 5);
+            
+            newsGrid.innerHTML = '';
+            
+            displayNews.forEach((news, index) => {
+                const newsCard = document.createElement('article');
+                newsCard.className = 'news-card';
+                newsCard.innerHTML = `
+                    <div class="card-header">
+                        <span class="news-category">${news.category}</span>
+                        <div class="news-date">${formatDate(news.date)}</div>
+                        <h2 class="news-title">${news.title}</h2>
+                    </div>
+                    <div class="news-preview" id="preview-${index}">
+                        <p>${news.preview}</p>
+                    </div>
+                    <button class="read-more-btn" data-index="${index}">Читать далее</button>
+                `;
+                newsGrid.appendChild(newsCard);
+            });
+        }
+
+        function createTopNewsList(newsData) {
+            const topNewsList = document.querySelector('.top-news-list');
+            const topNewsLoading = document.getElementById('top-news-loading');
+            
+            topNewsLoading.style.display = 'none';
+            
+            const topNews = newsData.slice(0, 5);
+            
+            topNewsList.innerHTML = '';
+            
+            topNews.forEach(news => {
+                const listItem = document.createElement('li');
+                listItem.textContent = news.title;
+                topNewsList.appendChild(listItem);
+            });
+        }
+
+        function setupReadMoreButtons() {
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('read-more-btn')) {
+                    const index = e.target.getAttribute('data-index');
+                    const preview = document.getElementById(`preview-${index}`);
+                    
+                    if (preview.classList.contains('active')) {
+                        preview.classList.remove('active');
+                        e.target.textContent = 'Читать далее';
+                    } else {
+                        preview.classList.add('active');
+                        e.target.textContent = 'Свернуть';
+                    }
+                }
+            });
+        }
+
+        function showError(message) {
+            const errorMessage = document.getElementById('error-message');
+            errorMessage.innerHTML = `
+                ${message}
+                <br>
+                <button class="retry-btn" onclick="retryLoading()">Попробовать снова</button>
+            `;
+            errorMessage.style.display = 'block';
+            
+            const loadingMessage = document.getElementById('loading-message');
+            loadingMessage.style.display = 'none';
+        }
+
+        function retryLoading() {
+            const errorMessage = document.getElementById('error-message');
+            errorMessage.style.display = 'none';
+            
+            const loadingMessage = document.getElementById('loading-message');
+            loadingMessage.style.display = 'block';
+            
+            const topNewsLoading = document.getElementById('top-news-loading');
+            topNewsLoading.style.display = 'block';
+            
+            initializePage();
+        }
+
+        async function initializePage() {
+            try {
+                const fileContent = await loadNewsData();
+                const newsData = parseNewsData(fileContent);
+                createNewsCards(newsData);
+                createTopNewsList(newsData);
+                setupReadMoreButtons();
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>
